@@ -1,14 +1,11 @@
 // src/AdminComponent/PendingDeliveries.jsx
-// ✅ Navbar added, Footer removed (global from App.jsx)
-// ✅ Teal Table Header – Professional & Fresh
-// ✅ Optimized column widths – proper spacing
-// ✅ Columns always visible – even in empty state
+
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import Navbar from '../NavbarComponent/Navbar';
-// ❌ import Footer removed
+
 import {
   Search,
   Eye,
@@ -359,7 +356,7 @@ const PendingDeliveries = () => {
           />
         </div>
 
-        {/* ✅ Table – Teal Header with Optimized Widths */}
+        
         <div className="overflow-x-auto bg-white rounded-xl shadow border border-gray-200">
           <table className="w-full min-w-[850px] divide-y divide-gray-200">
             <thead className="bg-teal-700">
