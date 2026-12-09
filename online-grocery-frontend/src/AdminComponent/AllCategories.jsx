@@ -98,7 +98,7 @@ const AllCategories = () => {
     }
   }, [navigate]);
 
-  // ✅ FIXED: Only run once on mount (not on every fetchCategories change)
+  
   useEffect(() => {
     fetchCategories(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
