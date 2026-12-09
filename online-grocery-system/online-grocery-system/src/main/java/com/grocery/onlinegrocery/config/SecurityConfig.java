@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.http.HttpMethod;
+
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -45,6 +47,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of(
+            "https://online-grocery-shopping-system-g0bokkfmr.vercel.app",
             "https://online-grocery-shopping-system.vercel.app",
             "https://online-grocery-shopping-system-dwqj5elwt.vercel.app",
             "https://online-grocery-shopping-system-qpstrn58h.vercel.app"
@@ -59,13 +62,7 @@ public class SecurityConfig {
             "OPTIONS"
         ));
 
-        configuration.setAllowedHeaders(List.of(
-            "Authorization",
-            "Content-Type",
-            "Accept",
-            "Origin",
-            "X-Requested-With"
-        ));
+        configuration.setAllowedHeaders(List.of("*"));
 
         configuration.setExposedHeaders(List.of(
             "Authorization"
@@ -89,10 +86,13 @@ public class SecurityConfig {
             HttpSecurity http) throws Exception {
 
         http
+
             .csrf(AbstractHttpConfigurer::disable)
 
+            // ENABLE CORS
             .cors(Customizer.withDefaults())
 
+            // STATELESS SESSION
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
                     SessionCreationPolicy.STATELESS
@@ -100,6 +100,12 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
+
+                // ALLOW CORS PREFLIGHT REQUESTS
+                .requestMatchers(
+                    HttpMethod.OPTIONS,
+                    "/**"
+                ).permitAll()
 
                 // PUBLIC APIs
                 .requestMatchers(
@@ -199,9 +205,11 @@ public class SecurityConfig {
                     "/error"
                 ).permitAll()
 
+                // ALL OTHER REQUESTS
                 .anyRequest().authenticated()
             )
 
+            // JWT AUTHENTICATION FILTER
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter.class

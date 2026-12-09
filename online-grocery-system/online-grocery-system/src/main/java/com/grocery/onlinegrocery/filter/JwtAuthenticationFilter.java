@@ -35,18 +35,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        // Allow CORS preflight requests
+        // CORS PREFLIGHT REQUESTS
         if (HttpMethod.OPTIONS.matches(request.getMethod())) {
             return true;
         }
 
+        // PUBLIC APIs
         return path.equals("/")
                 || path.equals("/error")
                 || path.startsWith("/api/auth/")
                 || path.startsWith("/api/users/register")
                 || path.startsWith("/api/users/login")
-                || path.startsWith("/api/shops/approved")
-                || path.startsWith("/api/shops/open")
+                || path.equals("/api/shops/approved")
+                || path.startsWith("/api/shops/approved/")
+                || path.equals("/api/shops/open")
                 || path.startsWith("/api/shops/search")
                 || path.startsWith("/api/shops/city/")
                 || path.startsWith("/api/locations/active")
@@ -72,7 +74,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
-        // No JWT token: continue request
+        // NO TOKEN: CONTINUE REQUEST
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -107,7 +109,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext()
                             .setAuthentication(authentication);
 
-                    System.out.println("JWT Login Success: " + email);
+                    System.out.println("JWT Authentication Success");
                 }
             }
 
