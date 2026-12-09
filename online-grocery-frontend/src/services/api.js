@@ -1,8 +1,18 @@
+
 // src/services/api.js
 
-
 import axios from 'axios';
-import { getToken, handleUnauthorizedInterceptor } from '../utils/authUtils';
+import {
+  getToken,
+  handleUnauthorizedInterceptor
+} from '../utils/authUtils';
+
+// ========== BACKEND URL ==========
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
+if (!BACKEND_URL) {
+  console.error('❌ VITE_BACKEND_URL missing');
+}
 
 // ========== EXCLUDED AUTH ENDPOINTS ==========
 const AUTH_ENDPOINTS = [
@@ -19,8 +29,12 @@ const isAuthEndpoint = (url) => {
   if (!url) return false;
 
   let pathname = url;
+
   try {
-    if (url.startsWith('http://') || url.startsWith('https://')) {
+    if (
+      url.startsWith('http://') ||
+      url.startsWith('https://')
+    ) {
       const parsed = new URL(url);
       pathname = parsed.pathname;
     } else if (url.startsWith('/')) {
@@ -32,14 +46,20 @@ const isAuthEndpoint = (url) => {
   }
 
   return AUTH_ENDPOINTS.some(
-    (endpoint) => pathname === endpoint || pathname.startsWith(endpoint + '/')
+    (endpoint) =>
+      pathname === endpoint ||
+      pathname.startsWith(endpoint + '/')
   );
 };
 
 // ========== AXIOS INSTANCE ==========
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8085/api',
+  baseURL: BACKEND_URL
+    ? `${BACKEND_URL.replace(/\/+$/, '')}/api`
+    : '/api',
+
   timeout: 15000,
+
   headers: {
     'Content-Type': 'application/json',
   },
@@ -48,14 +68,14 @@ const api = axios.create({
 // ========== REQUEST INTERCEPTOR ==========
 api.interceptors.request.use(
   (config) => {
-    // ✅ Safe headers initialization – preserves AxiosHeaders type
-    // Using nullish coalescing assignment (??=) for minimal mutation
     config.headers ??= {};
 
     const token = getToken();
+
     if (token && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
     return config;
   },
   (error) => Promise.reject(error)
@@ -64,8 +84,10 @@ api.interceptors.request.use(
 // ========== RESPONSE INTERCEPTOR ==========
 api.interceptors.response.use(
   (response) => response,
+
   (error) => {
-    // ✅ Ignore canceled requests (AbortController / component unmount)
+
+    // Ignore canceled requests
     if (
       error.code === 'ERR_CANCELED' ||
       error.name === 'CanceledError' ||
@@ -75,13 +97,18 @@ api.interceptors.response.use(
     }
 
     const url = error.config?.url ?? '';
-    if (error.response?.status === 401 && !isAuthEndpoint(url)) {
+
+    // Handle unauthorized requests
+    if (
+      error.response?.status === 401 &&
+      !isAuthEndpoint(url)
+    ) {
       handleUnauthorizedInterceptor();
     }
 
+    // Handle forbidden requests
     if (error.response?.status === 403) {
-      // Optional: handle forbidden access
-      // toast.error('You do not have permission to perform this action.');
+      console.error('❌ Access Forbidden (403)');
     }
 
     return Promise.reject(error);
