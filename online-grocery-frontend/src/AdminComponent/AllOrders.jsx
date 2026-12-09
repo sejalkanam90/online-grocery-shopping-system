@@ -26,7 +26,7 @@ const AllOrders = () => {
     }
   }, []);
 
-  // ✅ FIXED: Extract orders array from paginated response
+
   const fetchOrders = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -216,7 +216,7 @@ const AllOrders = () => {
     printWindow.print();
   };
 
-  // ✅ Now orders is always an array
+
   const filteredOrders = orders.filter(order =>
     order.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (order.userName || order.customerName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
