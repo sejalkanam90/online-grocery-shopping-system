@@ -32,17 +32,13 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    // ============================
     // PASSWORD ENCODER
-    // ============================
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // ============================
     // CORS CONFIGURATION
-    // ============================
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
@@ -50,7 +46,8 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(List.of(
             "https://online-grocery-shopping-system.vercel.app",
-            "https://online-grocery-shopping-system-dwqj5elwt.vercel.app"
+            "https://online-grocery-shopping-system-dwqj5elwt.vercel.app",
+            "https://online-grocery-shopping-system-qpstrn58h.vercel.app"
         ));
 
         configuration.setAllowedMethods(List.of(
@@ -86,9 +83,7 @@ public class SecurityConfig {
         return source;
     }
 
-    // ============================
     // SPRING SECURITY
-    // ============================
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {

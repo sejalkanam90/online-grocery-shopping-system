@@ -1,16 +1,16 @@
-// 📁 com.grocery.onlinegrocery.filter.JwtAuthenticationFilter.java
 
 package com.grocery.onlinegrocery.filter;
 
 import com.grocery.onlinegrocery.service.CustomUserDetailsService;
 import com.grocery.onlinegrocery.utility.JwtUtil;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -23,68 +23,99 @@ import java.io.IOException;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
-
     @Autowired
     private JwtUtil jwtUtil;
 
     @Autowired
     private CustomUserDetailsService customUserDetailsService;
 
+    // SKIP JWT FILTER FOR PUBLIC APIs AND OPTIONS REQUESTS
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+    protected boolean shouldNotFilter(HttpServletRequest request) {
 
-        String requestPath = request.getServletPath();
-        
-        // ✅ PUBLIC PATHS - Skip JWT validation
-        String[] publicPaths = {
-            "/api/shops/register",
-            "/api/users/register",
-            "/api/users/login",
-            "/api/auth/login",
-            "/api/shops/approved",
-            "/uploads/"
-        };
-        
-        for (String path : publicPaths) {
-            if (requestPath.startsWith(path)) {
-                filterChain.doFilter(request, response);
-                return;
-            }
+        String path = request.getServletPath();
+
+        // Allow CORS preflight requests
+        if (HttpMethod.OPTIONS.matches(request.getMethod())) {
+            return true;
         }
-        
-        final String authHeader = request.getHeader("Authorization");
-        
+
+        return path.equals("/")
+                || path.equals("/error")
+                || path.startsWith("/api/auth/")
+                || path.startsWith("/api/users/register")
+                || path.startsWith("/api/users/login")
+                || path.startsWith("/api/shops/approved")
+                || path.startsWith("/api/shops/open")
+                || path.startsWith("/api/shops/search")
+                || path.startsWith("/api/shops/city/")
+                || path.startsWith("/api/locations/active")
+                || path.equals("/api/locations")
+                || path.startsWith("/api/locations/city/")
+                || path.startsWith("/api/product/fetch/")
+                || path.startsWith("/api/product/shop/")
+                || path.startsWith("/api/product/image/")
+                || path.startsWith("/api/product/variant/product/")
+                || path.startsWith("/api/product/detail/")
+                || path.startsWith("/api/categories/")
+                || path.startsWith("/api/reviews/")
+                || path.startsWith("/uploads/");
+    }
+
+    // JWT AUTHENTICATION
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+
+        String authHeader = request.getHeader("Authorization");
+
+        // No JWT token: continue request
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
         try {
-            final String jwt = authHeader.substring(7);
-            final String userEmail = jwtUtil.extractEmail(jwt);
 
-            if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = customUserDetailsService.loadUserByUsername(userEmail);
-                
-                if (jwtUtil.validateToken(jwt, userEmail)) {
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            userDetails,
-                            null,
-                            userDetails.getAuthorities()
+            String jwt = authHeader.substring(7);
+
+            String email = jwtUtil.extractEmail(jwt);
+
+            if (email != null &&
+                    SecurityContextHolder.getContext().getAuthentication() == null) {
+
+                UserDetails userDetails =
+                        customUserDetailsService.loadUserByUsername(email);
+
+                if (jwtUtil.validateToken(jwt, email)) {
+
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails,
+                                    null,
+                                    userDetails.getAuthorities()
+                            );
+
+                    authentication.setDetails(
+                            new WebAuthenticationDetailsSource()
+                                    .buildDetails(request)
                     );
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                    
-                    logger.info("✅ Authenticated user: {} with role: {}", userEmail, userDetails.getAuthorities());
+
+                    SecurityContextHolder.getContext()
+                            .setAuthentication(authentication);
+
+                    System.out.println("JWT Login Success: " + email);
                 }
             }
+
         } catch (Exception e) {
-            logger.error("❌ JWT authentication error: {}", e.getMessage());
+
+            System.out.println("JWT ERROR: " + e.getMessage());
         }
-        
+
         filterChain.doFilter(request, response);
     }
 }
