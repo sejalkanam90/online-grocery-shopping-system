@@ -140,7 +140,7 @@ public class ProductResource {
             Product product = productService.getProductById(productId);
             if (product == null) return ResponseEntity.badRequest().body(CommonApiResponse.error("Product not found"));
 
-            // डेटाबेस मधून काढण्यापूर्वी फोल्डरमधील तिन्ही इमेजेस डिलीट करा
+           
             storageService.delete(product.getImage1());
             storageService.delete(product.getImage2());
             storageService.delete(product.getImage3());
