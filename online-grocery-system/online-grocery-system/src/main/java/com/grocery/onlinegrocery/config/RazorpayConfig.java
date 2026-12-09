@@ -1,3 +1,4 @@
+
 package com.grocery.onlinegrocery.config;
 
 import com.razorpay.RazorpayClient;
@@ -16,10 +17,6 @@ public class RazorpayConfig {
 
     @Bean
     public RazorpayClient razorpayClient() throws Exception {
-        System.out.println("========================================");
-        System.out.println("🔑 KEY ID: " + keyId);
-        System.out.println("🔐 KEY SECRET: " + keySecret);
-        System.out.println("========================================");
         return new RazorpayClient(keyId, keySecret);
     }
 }
