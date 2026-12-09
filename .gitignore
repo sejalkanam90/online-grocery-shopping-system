@@ -1,0 +1,19 @@
+# React
+node_modules/
+dist/
+build/
+
+# Java Maven
+**/target/
+
+# Environment files
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
