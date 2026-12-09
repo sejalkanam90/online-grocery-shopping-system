@@ -12,7 +12,7 @@ const AddAddress = () => {
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   
-  // ✅ OpenStreetMap iframe (No API key needed)
+  
   const [mapSrc, setMapSrc] = useState(
     'https://www.openstreetmap.org/export/embed.html?bbox=73.7,18.4,74.0,18.6&layer=mapnik&marker=18.5196,73.8553'
   );
@@ -54,7 +54,7 @@ const AddAddress = () => {
     setFormData(prev => ({ ...prev, isDefault: !prev.isDefault }));
   };
 
-  // ✅ Search using Nominatim (FREE, no API key)
+  
   const handleSearch = async () => {
     if (!searchQuery.trim()) {
       toast.error('Please enter a location to search');
@@ -128,7 +128,7 @@ const AddAddress = () => {
     }
   };
 
-  // ✅ Detect Current Location (FREE, no API key)
+ 
   const handleCurrentLocation = () => {
     if (!navigator.geolocation) {
       toast.error('Geolocation is not supported by your browser');
@@ -152,7 +152,7 @@ const AddAddress = () => {
           `https://www.openstreetmap.org/export/embed.html?bbox=${lng-0.01},${lat-0.01},${lng+0.01},${lat+0.01}&layer=mapnik&marker=${lat},${lng}`
         );
 
-        // ✅ Reverse geocode using Nominatim (FREE)
+       
         try {
           const res = await fetch(
             `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`
@@ -430,7 +430,7 @@ const AddAddress = () => {
                   </select>
                 </div>
 
-                {/* ✅ COORDINATES - Manual entry */}
+              
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div>
                     <label className="block mb-2 font-medium">Latitude *</label>
@@ -524,7 +524,7 @@ const AddAddress = () => {
                   </div>
                 </div>
 
-                {/* ✅ OpenStreetMap iframe - NO API KEY NEEDED */}
+              
                 <div className="border border-gray-200 rounded-lg overflow-hidden">
                   <iframe
                     title="Location Map"
