@@ -113,7 +113,7 @@ public class ProductResource {
                 product.setImage1(storageService.store(image1));
             }
 
-        ा
+    
             if (image2 != null && !image2.isEmpty()) {
                 if (product.getImage2() != null) storageService.delete(product.getImage2());
                 product.setImage2(storageService.store(image2));
