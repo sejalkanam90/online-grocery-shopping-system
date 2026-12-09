@@ -62,7 +62,7 @@ public class ProductResource {
             product.setGroceryShop(shop);
             product.setUnit("piece");
 
-    ा
+
             if (image1 != null && !image1.isEmpty()) product.setImage1(storageService.store(image1));
             if (image2 != null && !image2.isEmpty()) product.setImage2(storageService.store(image2));
             if (image3 != null && !image3.isEmpty()) product.setImage3(storageService.store(image3));
@@ -107,7 +107,7 @@ public class ProductResource {
             Product product = productService.getProductById(productId);
             if (product == null) return ResponseEntity.badRequest().body(CommonApiResponse.error("Product not found"));
 
-        ा
+
             if (image1 != null && !image1.isEmpty()) {
                 if (product.getImage1() != null) storageService.delete(product.getImage1());
                 product.setImage1(storageService.store(image1));
@@ -119,7 +119,7 @@ public class ProductResource {
                 product.setImage2(storageService.store(image2));
             }
 
-        ा
+
             if (image3 != null && !image3.isEmpty()) {
                 if (product.getImage3() != null) storageService.delete(product.getImage3());
                 product.setImage3(storageService.store(image3));
