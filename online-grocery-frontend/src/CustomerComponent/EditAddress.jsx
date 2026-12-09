@@ -7,7 +7,7 @@ import api from '../services/api';
 import Navbar from '../NavbarComponent/Navbar';
 
 const EditAddress = () => {
-  const { addressId } = useParams(); // ✅ Get address ID from URL
+  const { addressId } = useParams(); 
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
