@@ -29,18 +29,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private CustomUserDetailsService customUserDetailsService;
 
-    // SKIP JWT FILTER FOR PUBLIC APIs AND OPTIONS REQUESTS
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
 
         String path = request.getServletPath();
 
-        // CORS PREFLIGHT REQUESTS
+        // Skip CORS preflight requests
         if (HttpMethod.OPTIONS.matches(request.getMethod())) {
             return true;
         }
 
-        // PUBLIC APIs
+        // Public APIs
         return path.equals("/")
                 || path.equals("/error")
                 || path.startsWith("/api/auth/")
@@ -59,12 +58,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 || path.startsWith("/api/product/image/")
                 || path.startsWith("/api/product/variant/product/")
                 || path.startsWith("/api/product/detail/")
-                || path.startsWith("/api/categories/")
+                || path.startsWith("/api/categories")
                 || path.startsWith("/api/reviews/")
                 || path.startsWith("/uploads/");
     }
 
-    // JWT AUTHENTICATION
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -74,7 +72,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
-        // NO TOKEN: CONTINUE REQUEST
+        // No JWT token
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -108,8 +106,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                     SecurityContextHolder.getContext()
                             .setAuthentication(authentication);
-
-                    System.out.println("JWT Authentication Success");
                 }
             }
 
