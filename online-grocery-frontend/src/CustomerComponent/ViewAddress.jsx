@@ -121,7 +121,7 @@ const AddressCoordinates = React.memo(({ lat, lng, onClick }) => {
 });
 AddressCoordinates.displayName = 'AddressCoordinates';
 
-// ----- Table Row (Action column: Edit + Delete) ✅ UPDATED -----
+
 const AddressTableRow = React.memo(({
   address,
   isDeleting,
@@ -548,7 +548,7 @@ const ViewAddress = () => {
                         address={address}
                         isDeleting={isDeleting}
                         onDeleteClick={handleDeleteClick}
-                        onEditClick={handleEditClick} // ✅ Pass edit handler
+                        onEditClick={handleEditClick} 
                         isAnyLoading={isAnyLoading}
                         lat={address.lat}
                         lng={address.lng}
