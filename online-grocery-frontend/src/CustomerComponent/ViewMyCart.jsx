@@ -92,7 +92,7 @@ const ViewMyCart = () => {
     setTotalAmount(total);
   };
 
-  // ✅ Update Quantity - matches backend @PutMapping("/update")
+  
   const updateQuantity = async (id, qty) => {
     if (qty < 1) return;
     try {
@@ -110,7 +110,7 @@ const ViewMyCart = () => {
     }
   };
 
-  // ✅ FIXED: Remove Item - matches backend @DeleteMapping("/{userId}/{cartItemId}")
+
   const removeItem = async (id) => {
     try {
       await api.delete(`/cart/${userId}/${id}`, {
@@ -124,7 +124,7 @@ const ViewMyCart = () => {
     }
   };
 
-  // ✅ FIXED: Clear Cart - matches backend @DeleteMapping("/clear/{userId}")
+  
   const clearCart = async () => {
     try {
       await api.delete(`/cart/clear/${userId}`, {
