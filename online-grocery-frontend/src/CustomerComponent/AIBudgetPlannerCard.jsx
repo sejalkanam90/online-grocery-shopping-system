@@ -9,10 +9,10 @@ const AIBudgetPlannerCard = () => {
     const navigate = useNavigate();
     const user = JSON.parse(localStorage.getItem('user') || '{}');
 
-    // 🔍 Debug - Check console for user role
+    
     console.log('🔍 AIBudgetPlannerCard - User Role:', user.role);
 
-    // ✅ Case-INSENSITIVE check (FIXED!)
+    
     if (user.role && user.role.toUpperCase() !== 'CUSTOMER') {
         console.log('❌ Not a customer - hiding card');
         return null;
