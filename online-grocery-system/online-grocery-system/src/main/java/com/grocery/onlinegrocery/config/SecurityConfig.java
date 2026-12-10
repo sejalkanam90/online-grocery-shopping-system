@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.http.HttpMethod;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 
@@ -50,18 +52,52 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
+                // CORS Preflight
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                // Public APIs
                 .requestMatchers(
+                    "/",
+                    "/error",
                     "/api/auth/**",
                     "/api/users/register",
+                    "/api/users/register/**",
                     "/api/users/login",
-                    "/error"
-                ).permitAll()
+                    "/api/users/login/**",
 
-                .requestMatchers(
+                    // Shops
+                    "/api/shops/approved",
+                    "/api/shops/approved/**",
+                    "/api/shops/open",
+                    "/api/shops/search/**",
+                    "/api/shops/city/**",
+
+                    // Locations
+                    "/api/locations",
+                    "/api/locations/active",
+                    "/api/locations/active/**",
+                    "/api/locations/city/**",
+
+                    // Products
+                    "/api/product/fetch/**",
+                    "/api/product/shop/**",
+                    "/api/product/image/**",
+                    "/api/product/variant/product/**",
+                    "/api/product/detail/**",
                     "/api/products/**",
-                    "/api/categories/**"
+
+                    // Categories
+                    "/api/categories",
+                    "/api/categories/**",
+
+                    // Reviews
+                    "/api/reviews/**",
+
+                    // Uploaded files
+                    "/uploads/**"
                 ).permitAll()
 
+                // Protected APIs
                 .anyRequest().authenticated()
             )
 
@@ -78,7 +114,9 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
+        // Allowed Frontend URLs
         configuration.setAllowedOrigins(List.of(
+            "https://online-grocery-shopping-system-2uh9247fi.vercel.app",
             "https://online-grocery-shopping-system-9zvs1wkh6.vercel.app",
             "https://online-grocery-shopping-system.vercel.app",
             "https://online-grocery-shopping-system-g0bokkfmr.vercel.app",
@@ -86,6 +124,7 @@ public class SecurityConfig {
             "https://online-grocery-shopping-system-qpstrn58h.vercel.app"
         ));
 
+        // Allowed HTTP Methods
         configuration.setAllowedMethods(List.of(
             "GET",
             "POST",
@@ -95,14 +134,18 @@ public class SecurityConfig {
             "OPTIONS"
         ));
 
+        // Allowed Headers
         configuration.setAllowedHeaders(List.of("*"));
 
+        // Exposed Headers
         configuration.setExposedHeaders(List.of(
             "Authorization"
         ));
 
+        // Credentials
         configuration.setAllowCredentials(true);
 
+        // Cache Preflight
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
