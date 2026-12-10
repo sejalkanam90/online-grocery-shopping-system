@@ -42,23 +42,29 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .cors(cors ->
+                cors.configurationSource(corsConfigurationSource())
+            )
 
             .csrf(csrf -> csrf.disable())
 
             .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                session.sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS
+                )
             )
 
             .authorizeHttpRequests(auth -> auth
 
-                // CORS Preflight
+                // Allow CORS Preflight Requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                 // Public APIs
                 .requestMatchers(
                     "/",
                     "/error",
+
+                    // Authentication
                     "/api/auth/**",
                     "/api/users/register",
                     "/api/users/register/**",
@@ -93,11 +99,11 @@ public class SecurityConfig {
                     // Reviews
                     "/api/reviews/**",
 
-                    // Uploaded files
+                    // Uploaded Files
                     "/uploads/**"
                 ).permitAll()
 
-                // Protected APIs
+                // All Other APIs Require Authentication
                 .anyRequest().authenticated()
             )
 
@@ -109,19 +115,15 @@ public class SecurityConfig {
         return http.build();
     }
 
+    // CORS Configuration
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Allowed Frontend URLs
-        configuration.setAllowedOrigins(List.of(
-            "https://online-grocery-shopping-system-2uh9247fi.vercel.app",
-            "https://online-grocery-shopping-system-9zvs1wkh6.vercel.app",
-            "https://online-grocery-shopping-system.vercel.app",
-            "https://online-grocery-shopping-system-g0bokkfmr.vercel.app",
-            "https://online-grocery-shopping-system-dwqj5elwt.vercel.app",
-            "https://online-grocery-shopping-system-qpstrn58h.vercel.app"
+        // Automatically Allow Vercel Deployment URLs
+        configuration.setAllowedOriginPatterns(List.of(
+            "https://online-grocery-shopping-system*.vercel.app"
         ));
 
         // Allowed HTTP Methods
@@ -134,18 +136,18 @@ public class SecurityConfig {
             "OPTIONS"
         ));
 
-        // Allowed Headers
+        // Allowed Request Headers
         configuration.setAllowedHeaders(List.of("*"));
 
-        // Exposed Headers
+        // Exposed Response Headers
         configuration.setExposedHeaders(List.of(
             "Authorization"
         ));
 
-        // Credentials
+        // Allow Credentials
         configuration.setAllowCredentials(true);
 
-        // Cache Preflight
+        // Cache Preflight Response
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
@@ -156,14 +158,17 @@ public class SecurityConfig {
         return source;
     }
 
+    // Password Encoder
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Authentication Manager
     @Bean
     public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration configuration) throws Exception {
+            AuthenticationConfiguration configuration)
+            throws Exception {
 
         return configuration.getAuthenticationManager();
     }
